@@ -15,7 +15,7 @@ pip install -e ".[dev]"
 python -m pytest
 ```
 
-Os testes não precisam de navegador. Para testar de verdade rode `python examples/basic/main.py`.
+Os testes não precisam de navegador. Para testar de verdade rode `python examples/basic/main.py`. O CI também roda `xvfb-run -a python scripts/smoke_browser.py` no Linux, um smoke test com navegador real que você pode rodar localmente do mesmo jeito.
 Leia antes [docs/architecture.pt-BR.md](docs/architecture.pt-BR.md) para saber onde cada coisa fica.
 
 ## Fluxo de trabalho

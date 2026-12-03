@@ -21,3 +21,17 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m pip install -e ".[dev]"
       - run: python -m pytest -q
+
+  browser-smoke:
+    # Real browser on Linux: launch, WebSocket handshake, set/get round trip and cleanup.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y xvfb
+      - run: python -m pip install -e .
+      - name: Smoke test with a real browser under xvfb
+        # Ubuntu 24.04 runners ship google-chrome; set PROTON_BROWSER if you need another binary.
+        run: xvfb-run -a python scripts/smoke_browser.py
