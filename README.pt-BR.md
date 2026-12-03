@@ -78,6 +78,7 @@ app.start()                     # bloqueia até a janela fechar
 ```
 
 Um exemplo completo está em [examples/basic](examples/basic) (`python examples/basic/main.py`).
+Exemplos menores: [todo](examples/todo) (`signal`, `set_text_by_id`), [form_validation](examples/form_validation) (`get_form_data`) e [run_function](examples/run_function) (Python chamando JavaScript).
 
 ## Depuração
 

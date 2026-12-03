@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Proton - run_function</title>
+  <style>
+    body { font-family: sans-serif; margin: 20px; }
+    #box { width: 200px; height: 80px; border: 1px solid #999; display: flex; align-items: center; justify-content: center; }
+    #log { margin-top: 14px; color: #444; }
+  </style>
+</head>
+<body>
+  <h2>Python calls JavaScript</h2>
+  <div id="box">box</div>
+  <div id="log"></div>
+  <script>
+    // Python: app.run_function("setColor", "tomato")
+    // The argument arrives as ONE value. Pass a list or a dict to send several.
+    function setColor(color) {
+      document.getElementById("box").style.background = color;
+    }
+    // Python: app.run_function("addLog", {"text": "hello", "n": 3})
+    function addLog(args) {
+      var line = document.createElement("div");
+      line.textContent = args.text + " (" + args.n + ")";
+      document.getElementById("log").appendChild(line);
+    }
+  </script>
+</body>
+</html>

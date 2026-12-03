@@ -78,6 +78,7 @@ app.start()                     # blocks until the window is closed
 ```
 
 A fuller example lives in [examples/basic](https://github.com/osmarsjunior/proton/tree/main/examples/basic) (`python examples/basic/main.py`).
+Smaller examples: [todo](https://github.com/osmarsjunior/proton/tree/main/examples/todo) (`signal`, `set_text_by_id`), [form_validation](https://github.com/osmarsjunior/proton/tree/main/examples/form_validation) (`get_form_data`) and [run_function](https://github.com/osmarsjunior/proton/tree/main/examples/run_function) (Python calling JavaScript).
 
 ## Debugging
 

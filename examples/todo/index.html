@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Proton - To-do list</title>
+  <style>
+    body { font-family: sans-serif; margin: 20px; }
+    input { padding: 6px; width: 60%; }
+    button { padding: 6px 10px; }
+    #count { color: #666; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h2>To-do list</h2>
+  <input id="task" placeholder="What needs doing?">
+  <!-- send() is provided by Proton. It arrives in Python as app.signal("add", ...) -->
+  <button onclick="send(JSON.stringify({ action: 'add', text: document.getElementById('task').value }))">Add</button>
+  <button onclick="send(JSON.stringify({ action: 'clear' }))">Clear</button>
+  <ul id="list"></ul>
+  <div id="count"></div>
+  <script>
+    // Enter in the input adds the task, the same as clicking Add.
+    document.getElementById("task").addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        send(JSON.stringify({ action: "add", text: document.getElementById("task").value }));
+      }
+    });
+  </script>
+</body>
+</html>
