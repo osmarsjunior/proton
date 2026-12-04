@@ -18,7 +18,7 @@
 | `proton/app.py` | Classe pública `Proton`: ciclo de vida, requisição/resposta, signals, API da página. |
 | `proton/server.py` | `PageServer` (HTTP + injeção do script) e `BridgeServer` (WebSocket, autenticação, fila de mensagens). |
 | `proton/browser.py` | Descoberta do navegador por SO (`$PROTON_BROWSER`, Program Files, `PATH`, `/Applications`) e linha de comando. |
-| `proton/window.py` | Backends de janela: `pygetwindow` (Windows), `xdotool`/`wmctrl` (Linux), fallback só por processo. |
+| `proton/window.py` | Backends de janela: `pygetwindow` (Windows), `pf` (Wayland/X11), `xdotool`/`wmctrl` (X11), fallback só por processo. |
 | `proton/static/main.js` | Lado do navegador: executa comandos e responde requisições. |
 
 ## Fluxo
