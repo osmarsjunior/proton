@@ -185,6 +185,7 @@ class X11Window(ProcessWindow):
 # The app's watcher runs every 50 ms. Avoid starting an external CLI on every
 # tick; the WebSocket and browser process still detect shutdown promptly.
 _PF_TIMEOUT = 3.0
+_PF_DISCOVERY_FAILURE_LIMIT = 3
 _PF_READ_TIMEOUT = 0.5
 _PF_VISIBILITY_INTERVAL = 0.5
 _PF_VISIBILITY_MAX_INTERVAL = 2.0
@@ -415,6 +416,7 @@ def _find_linux_window(title: str, timeout: float, process) -> Optional[Window]:
     pattern = _title_pattern(title)
     title_matches = re.compile(pattern).search
     ambiguous = False
+    failures = 0
     delay = 0.05
     while True:
         remaining = deadline - time.monotonic()
@@ -427,10 +429,20 @@ def _find_linux_window(title: str, timeout: float, process) -> Optional[Window]:
             if time.monotonic() >= deadline:
                 return None
             if windows is None:
-                # Retry transient failures without busy-spawning an unavailable
-                # backend. Preserve ambiguity until a successful observation.
-                delay = min(0.5, delay * 2)
+                # Retry transient failures, but stop probing an incompatible
+                # executable or unavailable compositor after consecutive errors.
+                failures += 1
+                if failures >= _PF_DISCOVERY_FAILURE_LIMIT:
+                    log.debug("pf window discovery disabled after %d consecutive failures", failures)
+                    executable = None
+                    delay = 0.05
+                    # A failed query cannot resolve previously observed ambiguity.
+                    if ambiguous:
+                        return None
+                else:
+                    delay = min(0.5, delay * 2)
             else:
+                failures = 0
                 delay = 0.05
                 matches = [info for info in windows if title_matches(info["Title"])]
                 ambiguous = len(matches) > 1
@@ -455,8 +467,9 @@ def _find_linux_window(title: str, timeout: float, process) -> Optional[Window]:
                 xdotool = None
             else:
                 ids = result.stdout.split()
-                if (time.monotonic() < deadline and result.returncode == 0
-                        and len(ids) == 1):
+                # Keep the legacy xdotool first-match behavior when pf has
+                # not reported ambiguous ownership.
+                if time.monotonic() < deadline and result.returncode == 0 and ids:
                     return X11Window(ids[0], process)
 
         if not executable and not xdotool:

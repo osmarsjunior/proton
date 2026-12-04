@@ -360,14 +360,14 @@ def test_matching_process_exit_skips_even_due_visibility_probe(monkeypatch, linu
     assert len(calls) == 1
 
 
-def test_lifecycle_query_budget_is_short(monkeypatch, linux, process):
+def test_lifecycle_query_budget_is_short(monkeypatch, linux, process, discovery_clock):
     calls = mock_cli(monkeypatch, [info()])
     target = window.find_window("proton_123", process)
     target._last_check -= target._visibility_interval
     assert target.visible
     assert calls[-1][1]["timeout"] == window._PF_READ_TIMEOUT
     assert target._title_with_timeout(0.05) == "proton_123"
-    assert 0 < calls[-1][1]["timeout"] <= 0.05
+    assert 0 < calls[-1][1]["timeout"] <= 0.05 + 1e-9
     before = len(calls)
     assert target._title_with_timeout(0) is None
     assert len(calls) == before
@@ -380,7 +380,7 @@ def test_temporary_title_matches_complete_token(monkeypatch, linux, process):
     assert window.find_window("proton_123", process).window_id == "c"
 
 
-def test_pf_timeout_reserves_x11_discovery_budget(monkeypatch, linux, process):
+def test_pf_timeout_reserves_x11_discovery_budget(monkeypatch, linux, process, discovery_clock):
     calls = []
 
     def run(args, **kwargs):
@@ -393,4 +393,95 @@ def test_pf_timeout_reserves_x11_discovery_budget(monkeypatch, linux, process):
     monkeypatch.setattr(window.subprocess, "run", run)
     assert isinstance(window.find_window("proton_123", process, timeout=0.12),
                       window.X11Window)
-    assert calls[0][1]["timeout"] <= 0.06
+    assert calls[0][1]["timeout"] <= 0.06 + 1e-9
+
+
+@pytest.fixture
+def discovery_clock(monkeypatch):
+    clock = Mock()
+    now = [256.0]
+    clock.monotonic.side_effect = lambda: now[0]
+
+    def sleep(seconds):
+        now[0] += seconds
+
+    clock.sleep.side_effect = sleep
+    monkeypatch.setattr(window, "time", clock)
+    return now
+
+
+@pytest.mark.parametrize("pf_result", [None, "[]", "invalid"])
+def test_x11_multiple_matches_keep_first(monkeypatch, linux, process, pf_result):
+    if pf_result is None:
+        monkeypatch.setattr(window.shutil, "which",
+                            lambda name: "/test/xdotool" if name == "xdotool" else None)
+
+    def run(args, **kwargs):
+        if args[0] == "/test/pf":
+            return completed(args, pf_result)
+        return completed(args, "123\n456\n")
+
+    monkeypatch.setattr(window.subprocess, "run", run)
+    target = window.find_window("proton_123", process)
+    assert isinstance(target, window.X11Window)
+    assert target.window_id == "123"
+
+
+@pytest.mark.parametrize("failure", ["nonzero", "invalid", "missing"])
+def test_persistent_pf_discovery_failure_stops_early(
+        monkeypatch, linux, process, discovery_clock, failure):
+    monkeypatch.delenv("DISPLAY", raising=False)
+
+    def run(args, **kwargs):
+        if failure == "missing":
+            raise FileNotFoundError()
+        return completed(args, "invalid", code=int(failure == "nonzero"))
+
+    cli = Mock(side_effect=run)
+    monkeypatch.setattr(window.subprocess, "run", cli)
+    assert type(window.find_window("proton_123", process)) is window.ProcessWindow
+    assert cli.call_count == 3
+    assert discovery_clock[0] - 256.0 < 0.5
+
+
+def test_successful_empty_pf_list_resets_failure_limit(
+        monkeypatch, linux, process, discovery_clock):
+    monkeypatch.delenv("DISPLAY", raising=False)
+    failure = completed([], code=1)
+    responses = [failure, failure, completed([], "[]"),
+                 failure, failure, completed([], json.dumps([info()]))]
+    cli = Mock(side_effect=responses)
+    monkeypatch.setattr(window.subprocess, "run", cli)
+    assert isinstance(window.find_window("proton_123", process), window.PerfunctedWindow)
+    assert cli.call_count == len(responses)
+
+
+def test_x11_keeps_searching_after_pf_failure_limit(
+        monkeypatch, linux, process, discovery_clock):
+    pf_calls = []
+    x11_calls = []
+
+    def run(args, **kwargs):
+        if args[0] == "/test/pf":
+            pf_calls.append(args)
+            return completed(args, code=1)
+        x11_calls.append(args)
+        return completed(args, "123\n456\n" if len(x11_calls) == 5 else "",
+                         code=0 if len(x11_calls) == 5 else 1)
+
+    monkeypatch.setattr(window.subprocess, "run", run)
+    target = window.find_window("proton_123", process)
+    assert isinstance(target, window.X11Window)
+    assert target.window_id == "123"
+    assert len(pf_calls) == 3
+    assert len(x11_calls) == 5
+
+
+def test_pf_failure_limit_does_not_bypass_known_ambiguity(
+        monkeypatch, linux, process, discovery_clock):
+    first = completed([], json.dumps([info("a"), info("b")]))
+    cli = Mock(side_effect=[first] + [completed([], code=1)] * 3)
+    monkeypatch.setattr(window.subprocess, "run", cli)
+    assert type(window.find_window("proton_123", process)) is window.ProcessWindow
+    assert cli.call_count == 4
+    assert all(call.args[0][0] == "/test/pf" for call in cli.call_args_list)
