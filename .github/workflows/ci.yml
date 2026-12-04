@@ -13,7 +13,7 @@ jobs:
       matrix:
         # ubuntu-latest no longer ships Python 3.8, so pin a release that does
         os: [ubuntu-24.04, windows-latest]
-        python: ["3.8", "3.12"]
+        python: ["3.8", "3.12", "3.13", "3.14", "3.15"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
