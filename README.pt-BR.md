@@ -8,7 +8,7 @@
 janela de navegador baseado em Chromium (modo app, sem abas nem barra de endereço) e a conecta ao
 Python por um WebSocket local, para que seu código leia e altere a página.
 
-🇺🇸 [Read in English](README.md) · 📚 [Referência da API](docs/api.pt-BR.md) · 🏗️ [Arquitetura](docs/architecture.pt-BR.md) · 🤝 [Contribuindo](CONTRIBUTING.pt-BR.md) · 🗺️ [Roadmap](ROADMAP.pt-BR.md)
+🇺🇸 [Read in English](README.md) · 📚 [Referência da API](docs/api.pt-BR.md) · 🏗️ [Arquitetura](docs/architecture.pt-BR.md) · 🤝 [Contribuindo](CONTRIBUTING.pt-BR.md) · 🗺️ [Roadmap](ROADMAP.pt-BR.md) · 📦 [Empacotamento (PyInstaller)](docs/pyinstaller.pt-BR.md)
 
 > Procurando uma **alternativa leve ao Electron para Python**, ou uma alternativa ao **Eel** / **pywebview**?
 > O Proton permite criar uma GUI desktop em HTML/CSS/JS e controlá-la pelo Python via WebSocket local.

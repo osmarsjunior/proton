@@ -8,7 +8,7 @@
 Chromium-based browser window (app mode, no tabs or address bar) and connects it to Python
 through a local WebSocket, so you can read and change the page from your code.
 
-🇧🇷 [Leia em português](https://github.com/osmarsjunior/proton/blob/main/README.pt-BR.md) · 📚 [API reference](https://github.com/osmarsjunior/proton/blob/main/docs/api.md) · 🏗️ [Architecture](https://github.com/osmarsjunior/proton/blob/main/docs/architecture.md) · 🤝 [Contributing](https://github.com/osmarsjunior/proton/blob/main/CONTRIBUTING.md) · 🗺️ [Roadmap](https://github.com/osmarsjunior/proton/blob/main/ROADMAP.md)
+🇧🇷 [Leia em português](https://github.com/osmarsjunior/proton/blob/main/README.pt-BR.md) · 📚 [API reference](https://github.com/osmarsjunior/proton/blob/main/docs/api.md) · 🏗️ [Architecture](https://github.com/osmarsjunior/proton/blob/main/docs/architecture.md) · 🤝 [Contributing](https://github.com/osmarsjunior/proton/blob/main/CONTRIBUTING.md) · 🗺️ [Roadmap](https://github.com/osmarsjunior/proton/blob/main/ROADMAP.md) · 📦 [Packaging (PyInstaller)](https://github.com/osmarsjunior/proton/blob/main/docs/pyinstaller.md)
 
 > Looking for a lightweight **Electron alternative for Python**, or an alternative to **Eel** / **pywebview**?
 > Proton lets you write a desktop GUI in HTML/CSS/JS and drive it from Python over a local WebSocket.
