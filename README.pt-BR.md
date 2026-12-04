@@ -42,7 +42,7 @@ pip install -e .
 
 Requisitos: Python 3.8+ e um navegador baseado em Chromium instalado.
 
-**Extras no Linux (opcional):** Instale o [Perfuncted](https://perfuncted.com/) 2.1 ou
+**Extras no Linux (opcional):** Instale o [Perfuncted](https://github.com/nskaggs/perfuncted) 2.1 ou
 posterior e coloque `pf` no PATH para controlar janelas no X11 e em ambientes Wayland
 compatíveis (GNOME, KDE Plasma e Sway). O Proton o usa automaticamente quando encontra
 a janela. Consulte os recursos do seu ambiente com `pf info`; as operações dependem

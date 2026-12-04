@@ -42,7 +42,7 @@ pip install -e .
 
 Requirements: Python 3.8+ and one Chromium-based browser installed.
 
-**Linux extras (optional):** Install [Perfuncted](https://perfuncted.com/) 2.1 or newer and
+**Linux extras (optional):** Install [Perfuncted](https://github.com/nskaggs/perfuncted) 2.1 or newer and
 put `pf` on PATH for window control on supported Wayland desktops (GNOME, KDE Plasma and
 Sway) and X11. Proton uses it automatically when window discovery succeeds. Check your
 desktop's capabilities with `pf info`; individual operations depend on the compositor.
