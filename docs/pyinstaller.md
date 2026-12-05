@@ -6,13 +6,16 @@ A Proton app is a Python script plus HTML/CSS/JS files, so a one-file executable
 both. A working example lives in [`examples/packaged`](../examples/packaged).
 
 ```bash
-pip install proton-gui pyinstaller    # or: pip install -e . pyinstaller (in a clone)
+pip install proton-gui pyinstaller    # or: pip install . pyinstaller (in a clone)
 cd examples/packaged
 pyinstaller --onefile --name packaged-demo \
   --add-data "index.html:." --add-data "style.css:." \
   --collect-data proton \
   main.py
 ```
+
+In a clone, do not use an editable install (`pip install -e .`): PyInstaller may leave Proton's code
+out of the executable, which then fails with `ImportError: cannot import name 'Proton' from 'proton'`.
 
 On **Windows** the `--add-data` separator is `;` instead of `:`, and the `\` line continuation above does not work in PowerShell or `cmd`. Use one line:
 
