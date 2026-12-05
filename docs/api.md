@@ -58,7 +58,7 @@ All return `None` if the element doesn't exist or the page doesn't answer within
 | Method | Description |
 |---|---|
 | `set_title(title)` | window title |
-| `resize(w, h)` | needs `pygetwindow` (Windows) or `xdotool` (Linux) |
+| `resize(w, h)` | needs `pygetwindow` (Windows), `pf` (supported Wayland/X11) or `xdotool` (X11) |
 | `window` | native window controller: `resize`, `move`, `maximize`, `minimize`, `activate`, `close`, `visible` |
 | `new_page(path)` | navigates to another HTML file **inside the web root** |
 | `new_page_static(path)` | replaces the body with the file's HTML (scripts do not run) |

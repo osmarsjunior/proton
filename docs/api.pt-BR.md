@@ -58,7 +58,7 @@ Todos retornam `None` se o elemento não existir ou a página não responder den
 | Método | Descrição |
 |---|---|
 | `set_title(title)` | título da janela |
-| `resize(w, h)` | requer `pygetwindow` (Windows) ou `xdotool` (Linux) |
+| `resize(w, h)` | requer `pygetwindow` (Windows), `pf` (Wayland/X11 compatíveis) ou `xdotool` (X11) |
 | `window` | controlador da janela nativa: `resize`, `move`, `maximize`, `minimize`, `activate`, `close`, `visible` |
 | `new_page(path)` | navega para outro HTML **dentro da raiz web** |
 | `new_page_static(path)` | substitui o corpo pelo HTML do arquivo (scripts não executam) |

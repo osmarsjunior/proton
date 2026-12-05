@@ -232,11 +232,14 @@ class Proton:
     def _wait_title_restored(self, temporary_title: str, timeout: float = 2.0) -> None:
         """Wait until the temporary title is gone so it is never seen by the user."""
         deadline = time.monotonic() + timeout
-        while time.monotonic() < deadline:
-            current = self.window.title
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return
+            current = self.window._title_with_timeout(remaining)
             if current is None or temporary_title not in current:
                 return
-            time.sleep(0.01)
+            time.sleep(min(0.01, max(0.0, deadline - time.monotonic())))
 
     def _watch(self) -> None:
         """Close everything when the user closes the window."""
@@ -383,7 +386,7 @@ class Proton:
         self.send_signal({"action": "title", "title": title})
 
     def resize(self, width: int, height: int) -> None:
-        """Resize the window (needs ``pygetwindow`` on Windows, ``xdotool`` on Linux)."""
+        """Resize the window (needs a native window backend: pygetwindow, pf or xdotool)."""
         self._require_window().resize(width, height)
 
     def _require_window(self) -> Window:
