@@ -54,6 +54,16 @@ Use `PROTON_BROWSER=/path/to/browser` to choose a specific browser.
 
 ## Quick start
 
+Create a ready-to-run project:
+
+```bash
+proton new myapp      # or: python -m proton new myapp
+cd myapp
+python main.py
+```
+
+Or write the two files by hand:
+
 `index.html`
 
 ```html
