@@ -35,3 +35,52 @@ jobs:
       - name: Smoke test with a real browser under xvfb
         # Ubuntu 24.04 runners ship google-chrome; set PROTON_BROWSER if you need another binary.
         run: xvfb-run -a python scripts/smoke_browser.py
+
+  packaged-smoke:
+    # Build examples/packaged with PyInstaller and verify that the frozen app
+    # connects to a real browser and completes a set/get round trip.
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Proton and PyInstaller
+        run: python -m pip install . pyinstaller
+      - name: Install xvfb (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+      - name: Build one-file executable (Linux)
+        if: runner.os == 'Linux'
+        working-directory: examples/packaged
+        run: >-
+          pyinstaller --onefile --name packaged-demo
+          --add-data "index.html:." --add-data "style.css:."
+          --collect-data proton main.py
+      - name: Build one-file executable (Windows)
+        if: runner.os == 'Windows'
+        working-directory: examples/packaged
+        run: >-
+          pyinstaller --onefile --name packaged-demo
+          --add-data "index.html;." --add-data "style.css;."
+          --collect-data proton main.py
+      - name: Run packaged app with a real browser (Linux)
+        if: runner.os == 'Linux'
+        working-directory: examples/packaged
+        env:
+          PROTON_PACKAGED_SMOKE: "1"
+        run: xvfb-run -a timeout 90s ./dist/packaged-demo
+      - name: Run packaged app with a real browser (Windows)
+        if: runner.os == 'Windows'
+        working-directory: examples/packaged
+        env:
+          PROTON_PACKAGED_SMOKE: "1"
+        shell: pwsh
+        run: |
+          & .\dist\packaged-demo.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
