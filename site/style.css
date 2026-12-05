@@ -1,0 +1,12 @@
+:root { color-scheme: light dark; --fg: #1c2024; --bg: #fff; --code: #f2f4f7; --link: #1d5fd1; }
+@media (prefers-color-scheme: dark) { :root { --fg: #e6e8eb; --bg: #111418; --code: #1c2128; --link: #7fb0ff; } }
+body { margin: 0; font: 16px/1.6 system-ui, sans-serif; color: var(--fg); background: var(--bg); }
+main { max-width: 720px; margin: 0 auto; padding: 24px 20px 48px; }
+nav { display: flex; gap: 16px; justify-content: flex-end; }
+a { color: var(--link); }
+header { text-align: center; }
+h1 { line-height: 1.25; }
+.demo { display: block; max-width: 100%; height: auto; margin: 24px auto; }
+pre { overflow-x: auto; padding: 14px; border-radius: 8px; background: var(--code); }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
+footer { margin-top: 40px; font-size: 14px; }

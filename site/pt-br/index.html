@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>proton-gui: aplicativos desktop em Python com HTML, CSS e JavaScript</title>
+<meta name="description" content="proton-gui é uma alternativa leve ao Electron para Python: crie interfaces desktop com HTML/CSS/JS em uma janela Chromium, controlada pelo Python via WebSocket local.">
+<link rel="canonical" href="https://osmarsjunior.github.io/proton/pt-br/">
+<link rel="alternate" hreflang="en" href="https://osmarsjunior.github.io/proton/">
+<link rel="alternate" hreflang="pt-BR" href="https://osmarsjunior.github.io/proton/pt-br/">
+<link rel="alternate" hreflang="x-default" href="https://osmarsjunior.github.io/proton/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="proton-gui: aplicativos desktop em Python com HTML, CSS e JavaScript">
+<meta property="og:description" content="proton-gui é uma alternativa leve ao Electron para Python: crie interfaces desktop com HTML/CSS/JS em uma janela Chromium, controlada pelo Python via WebSocket local.">
+<meta property="og:url" content="https://osmarsjunior.github.io/proton/pt-br/">
+<meta property="og:image" content="https://osmarsjunior.github.io/proton/assets/logo.png">
+<link rel="icon" href="../assets/logo.png">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<nav><a href="https://github.com/osmarsjunior/proton">GitHub</a> <a href="https://pypi.org/project/proton-gui/">PyPI</a> <a href="../" hreflang="en">English</a></nav>
+<header>
+<img src="../assets/logo.png" alt="Proton logo" width="96">
+<h1>Proton: aplicativos desktop em Python com HTML</h1>
+<p>O Proton abre sua página HTML em uma janela de navegador baseado em Chromium (modo aplicativo, sem abas nem barra de endereço) e a conecta ao Python por um WebSocket local. Uma alternativa leve ao Electron, Eel e pywebview.</p>
+</header>
+<img class="demo" src="../assets/demo.gif" alt="Demonstração: código Python preenchendo um formulário de login" width="375">
+<h2>Instalação</h2>
+<pre><code>pip install proton-gui</code></pre>
+<p>Requer Python 3.8+ e um navegador baseado em Chromium instalado (Chrome, Chromium, Edge, Brave ou Vivaldi).</p>
+<h2>Recursos</h2>
+<ul>
+<li>Não embute motor de navegador.</li>
+<li>Feito para Windows, Linux e macOS (relatos no macOS ainda são bem-vindos).</li>
+<li>Lê e altera elementos pelo id: texto, valores, checkbox, radio e formulários.</li>
+<li>Eventos da página para o Python e chamadas do Python a funções JavaScript.</li>
+<li>Apenas local: portas em loopback e token aleatório.</li>
+<li>Controle de janela no Linux, inclusive em ambientes Wayland compatíveis, com o Perfuncted (pf) 2.1 ou posterior, opcional.</li>
+</ul>
+<h2>Início rápido</h2>
+<p><code>index.html</code></p>
+<pre><code>&lt;html height="300" width="320"&gt;
+&lt;body&gt;
+  &lt;form id="form"&gt;
+    &lt;input id="user" name="user" placeholder="Usuário"&gt;
+    &lt;button type="button" onclick="send(JSON.stringify({action: 'login', user: user.value}))"&gt;Entrar&lt;/button&gt;
+  &lt;/form&gt;
+  &lt;p id="status"&gt;&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p><code>app.py</code></p>
+<pre><code>from proton import Proton
+
+app = Proton("index.html", init_size=(320, 300))
+
+def on_login(data):
+    app.set_text_by_id("status", "Bem-vindo, " + data["user"])
+
+app.signal("login", on_login)
+app.start()</code></pre>
+<h2>Documentação</h2>
+<ul>
+<li><a href="https://github.com/osmarsjunior/proton/blob/main/docs/api.pt-BR.md">Referência da API</a></li>
+<li><a href="https://github.com/osmarsjunior/proton/blob/main/docs/pyinstaller.pt-BR.md">Empacotamento com PyInstaller</a></li>
+<li><a href="https://github.com/osmarsjunior/proton/blob/main/docs/architecture.pt-BR.md">Arquitetura</a></li>
+<li><a href="https://github.com/osmarsjunior/proton/tree/main/examples">Exemplos</a></li>
+<li><a href="https://github.com/osmarsjunior/proton/blob/main/CHANGELOG.md">Changelog</a></li>
+</ul>
+<footer>Licença MIT.</footer>
+</main>
+</body>
+</html>
