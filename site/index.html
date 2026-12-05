@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>proton-gui: Python desktop apps with HTML, CSS and JavaScript</title>
+<meta name="description" content="proton-gui is a lightweight Electron alternative for Python: build desktop GUIs with HTML/CSS/JS in a Chromium app window, controlled from Python over a local WebSocket.">
+<link rel="canonical" href="https://osmarsjunior.github.io/proton/">
+<link rel="alternate" hreflang="en" href="https://osmarsjunior.github.io/proton/">
+<link rel="alternate" hreflang="pt-BR" href="https://osmarsjunior.github.io/proton/pt-br/">
+<link rel="alternate" hreflang="x-default" href="https://osmarsjunior.github.io/proton/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="proton-gui: Python desktop apps with HTML, CSS and JavaScript">
+<meta property="og:description" content="proton-gui is a lightweight Electron alternative for Python: build desktop GUIs with HTML/CSS/JS in a Chromium app window, controlled from Python over a local WebSocket.">
+<meta property="og:url" content="https://osmarsjunior.github.io/proton/">
+<meta property="og:image" content="https://osmarsjunior.github.io/proton/assets/logo.png">
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<nav><a href="https://github.com/osmarsjunior/proton">GitHub</a> <a href="https://pypi.org/project/proton-gui/">PyPI</a> <a href="pt-br/" hreflang="pt-BR">Português</a></nav>
+<header>
+<img src="assets/logo.png" alt="Proton logo" width="96">
+<h1>Proton: Python desktop apps with plain HTML</h1>
+<p>Proton opens your HTML page in a Chromium-based browser window (app mode, no tabs or address bar) and connects it to Python through a local WebSocket. A lightweight alternative to Electron, Eel and pywebview.</p>
+</header>
+<img class="demo" src="assets/demo.gif" alt="Demo: Python code filling in a login form" width="375">
+<h2>Installation</h2>
+<pre><code>pip install proton-gui</code></pre>
+<p>Requires Python 3.8+ and an installed Chromium-based browser (Chrome, Chromium, Edge, Brave or Vivaldi).</p>
+<h2>Features</h2>
+<ul>
+<li>Does not bundle a browser engine.</li>
+<li>Built for Windows, Linux and macOS (macOS reports are still wanted).</li>
+<li>Read and change elements by id: text, values, checkboxes, radios and forms.</li>
+<li>Page to Python events and Python to JavaScript function calls.</li>
+<li>Local only: loopback ports and a random token.</li>
+<li>Window control on Linux, including supported Wayland desktops, through the optional Perfuncted (pf) 2.1 or newer.</li>
+</ul>
+<h2>Quick start</h2>
+<p><code>index.html</code></p>
+<pre><code>&lt;html height="300" width="320"&gt;
+&lt;body&gt;
+  &lt;form id="form"&gt;
+    &lt;input id="user" name="user" placeholder="User"&gt;
+    &lt;button type="button" onclick="send(JSON.stringify({action: 'login', user: user.value}))"&gt;Login&lt;/button&gt;
+  &lt;/form&gt;
+  &lt;p id="status"&gt;&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p><code>app.py</code></p>
+<pre><code>from proton import Proton
+
+app = Proton("index.html", init_size=(320, 300))
+
+def on_login(data):
+    app.set_text_by_id("status", "Welcome, " + data["user"])
+
+app.signal("login", on_login)
+app.start()</code></pre>
+<h2>Documentation</h2>
+<ul>
+<li><a href="https://github.com/osmarsjunior/proton/blob/main/docs/api.md">API reference</a></li>
+<li><a href="https://github.com/osmarsjunior/proton/blob/main/docs/pyinstaller.md">Packaging with PyInstaller</a></li>
+<li><a href="https://github.com/osmarsjunior/proton/blob/main/docs/architecture.md">Architecture</a></li>
+<li><a href="https://github.com/osmarsjunior/proton/tree/main/examples">Examples</a></li>
+<li><a href="https://github.com/osmarsjunior/proton/blob/main/CHANGELOG.md">Changelog</a></li>
+</ul>
+<footer>MIT license.</footer>
+</main>
+</body>
+</html>
