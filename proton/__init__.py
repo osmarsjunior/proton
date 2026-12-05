@@ -3,4 +3,4 @@
 from .app import Proton
 
 __all__ = ["Proton", "__version__"]
-__version__ = "2.0.1"  # x-release-please-version
+__version__ = "2.1.0"  # x-release-please-version
