@@ -19,6 +19,7 @@
 | `proton/server.py` | `PageServer` (HTTP + injeção do script) e `BridgeServer` (WebSocket, autenticação, fila de mensagens). |
 | `proton/browser.py` | Descoberta do navegador por SO (`$PROTON_BROWSER`, Program Files, `PATH`, `/Applications`) e linha de comando. |
 | `proton/window.py` | Backends de janela: `pygetwindow` (Windows), `pf` (Wayland/X11), `xdotool`/`wmctrl` (X11), fallback só por processo. |
+| `proton/cli.py` | `proton new <nome>`: cria um projeto a partir de `proton/templates/default`. |
 | `proton/static/main.js` | Lado do navegador: executa comandos e responde requisições. |
 
 ## Fluxo

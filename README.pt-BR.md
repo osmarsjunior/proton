@@ -54,6 +54,16 @@ Use `PROTON_BROWSER=/caminho/do/navegador` para escolher um navegador específic
 
 ## Início rápido
 
+Crie um projeto pronto para rodar:
+
+```bash
+proton new myapp      # ou: python -m proton new myapp
+cd myapp
+python main.py
+```
+
+Ou escreva os dois arquivos à mão:
+
 `index.html`
 
 ```html
