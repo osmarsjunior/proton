@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/osmarsjunior/proton/compare/v2.0.1...v2.1.0) (2026-12-05)
+
+
+### Features
+
+* add Wayland window control on Linux ([#17](https://github.com/osmarsjunior/proton/issues/17)) ([1a11545](https://github.com/osmarsjunior/proton/commit/1a11545bf6af69306aec20eadf9d80ff55a4e479))
+
 ## 2.0.1
 
 ### Added
