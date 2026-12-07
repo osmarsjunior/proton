@@ -4,7 +4,7 @@
  * Injected automatically into every HTML page served by Proton.
  * Connects to the Python WebSocket server and executes the commands it sends.
  *
- * Globals available to your page: send(), getFormData(), encerra(), proton.*
+ * Globals available to your page: send(), getFormData(), proton.*
  * Licensed under the MIT License.
  */
 (function () {
@@ -68,7 +68,7 @@
     socket.send(typeof message === 'string' ? message : JSON.stringify(message));
   }
 
-  function encerra() {
+  function closeWindow() {
     if (debug) return; // keep the window open so DevTools can be inspected
     log('closing...');
     document.title = '...';
@@ -111,7 +111,7 @@
     },
 
     close() {
-      encerra();
+      closeWindow();
     },
 
     setById(data) {
@@ -156,7 +156,7 @@
     },
   };
 
-  function processa(raw) {
+  function handleMessage(raw) {
     let data;
     try {
       data = JSON.parse(raw);
@@ -192,8 +192,8 @@
       // The first message authenticates this page with the Python side.
       socket.send(JSON.stringify({ action: 'success', status: 1, token: token }));
     });
-    socket.addEventListener('message', (event) => processa(event.data));
-    socket.addEventListener('close', encerra);
+    socket.addEventListener('message', (event) => handleMessage(event.data));
+    socket.addEventListener('close', closeWindow);
   }
 
   // Optional fixed size: <html width="300" height="400">
@@ -222,9 +222,10 @@
 
   window.send = send;
   window.getFormData = getFormData;
-  window.encerra = encerra;
-  window.processa = processa;
-  window.proton = { send: send, close: encerra, getFormData: getFormData };
+  window.proton = { send: send, close: closeWindow, getFormData: getFormData };
+  // Legacy Portuguese names, kept so existing pages keep working.
+  window.encerra = closeWindow;
+  window.processa = handleMessage;
 
   connect();
 })();
