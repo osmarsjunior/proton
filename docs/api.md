@@ -70,6 +70,8 @@ All return `None` if the element doesn't exist or the page doesn't answer within
 send(JSON.stringify({ action: "login", user: "bob" }));  // → app.signal("login", ...)
 proton.send({ action: "login" });                         // same, accepts objects
 getFormData(document.getElementById("form"));             // form → object
+proton.close();                                           // close the window (no-op in debug)
 ```
 
 Legacy v1 camelCase names (`setTextById`, …) remain available as aliases.
+So do the Portuguese JavaScript globals `encerra()` (now `proton.close()`) and `processa()`.

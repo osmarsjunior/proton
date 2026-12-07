@@ -96,7 +96,7 @@ Ctrl shortcuts and prevents the window from closing when the connection drops. W
 - Pages from Proton 1.x that include their own `main.js` work unchanged: it is replaced by the current one automatically.
 - Use `type="button"` on form buttons and identify elements with `id`.
 - Don't use `<a href>` for navigation; use `new_page()` from Python.
-- Reserved JavaScript names: `send`, `processa`, `encerra`, `getFormData`, `proton`.
+- Reserved JavaScript names: `send`, `getFormData`, `proton` (plus the legacy `encerra` and `processa`).
 - Fix the window size with `<html width="300" height="400">`.
 
 ## Upgrading from v1

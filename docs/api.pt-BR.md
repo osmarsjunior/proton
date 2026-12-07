@@ -70,6 +70,8 @@ Todos retornam `None` se o elemento não existir ou a página não responder den
 send(JSON.stringify({ action: "login", user: "bob" }));  // → app.signal("login", ...)
 proton.send({ action: "login" });                         // igual, aceita objetos
 getFormData(document.getElementById("form"));             // formulário → objeto
+proton.close();                                           // fecha a janela (sem efeito em debug)
 ```
 
 Os nomes camelCase da v1 (`setTextById`, …) continuam disponíveis como aliases.
+Os globais JavaScript em português `encerra()` (agora `proton.close()`) e `processa()` também.

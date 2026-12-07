@@ -96,7 +96,7 @@ atalhos Ctrl e impede que a janela feche se a conexão cair. Sem debug, tudo iss
 - Páginas da v1 que incluem o próprio `main.js` funcionam sem mudanças: ele é trocado automaticamente pelo atual.
 - Use `type="button"` nos botões de formulário e identifique elementos com `id`.
 - Não use `<a href>` para navegar; use `new_page()` no Python.
-- Nomes JavaScript reservados: `send`, `processa`, `encerra`, `getFormData`, `proton`.
+- Nomes JavaScript reservados: `send`, `getFormData`, `proton` (além dos legados `encerra` e `processa`).
 - Fixe o tamanho da janela com `<html width="300" height="400">`.
 
 ## Migrando da v1
