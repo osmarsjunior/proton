@@ -34,6 +34,19 @@ _LEGACY_SCRIPT_RE = re.compile(
 )
 
 
+_TOKEN_RE = re.compile(r"([?&]token=)[\w-]+")
+
+
+class Redacted:
+    """Wraps a log argument so the session token never reaches the logs."""
+
+    def __init__(self, value):
+        self._value = value
+
+    def __str__(self) -> str:
+        return _TOKEN_RE.sub(r"\1***", str(self._value))
+
+
 def inject_script(html: str) -> str:
     """Prepare ``html`` for Proton.
 
@@ -78,6 +91,15 @@ def inject_script(html: str) -> str:
 class _PageHandler(SimpleHTTPRequestHandler):
     """Serves files from one directory; HTML responses get the Proton script injected."""
 
+    def parse_request(self) -> bool:
+        """Refuse any ``Host`` other than our own address (blocks DNS rebinding)."""
+        if not super().parse_request():
+            return False
+        if self.headers.get("Host") != "%s:%d" % self.server.server_address[:2]:
+            self.send_error(403, "Forbidden host")
+            return False
+        return True
+
     def do_GET(self):  # noqa: N802 (stdlib naming)
         path = self.path.split("?", 1)[0]
         if path == SCRIPT_URL:
@@ -105,7 +127,7 @@ class _PageHandler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def log_message(self, fmt, *args):  # route stdlib access logs to logging
-        log.debug("http: " + fmt, *args)
+        log.debug("http: %s", Redacted(fmt % args))
 
 
 class PageServer:
@@ -131,7 +153,8 @@ class BridgeServer:
     """WebSocket server between Python and the page.
 
     The page must send a first message containing the shared ``token``; anything
-    else is rejected. Messages sent before the page connects are queued and
+    else is rejected. With ``origins``, browsers on any other origin are refused
+    during the opening handshake. Messages sent before the page connects are queued and
     delivered in order once it does. A new valid connection replaces the old one
     (this happens when the page navigates).
     """
@@ -145,9 +168,11 @@ class BridgeServer:
         on_connect: Optional[Callable[[], None]] = None,
         on_disconnect: Optional[Callable[[], None]] = None,
         host: str = "127.0.0.1",
+        origins: Optional[List[str]] = None,
     ):
         self.host = host
         self.port = 0
+        self._origins = origins
         self._token = token
         self._on_message = on_message
         self._on_connect = on_connect
@@ -215,7 +240,7 @@ class BridgeServer:
 
     async def _serve(self) -> None:
         self._stop_event = asyncio.Event()
-        async with websockets.serve(self._handler, self.host, 0) as server:
+        async with websockets.serve(self._handler, self.host, 0, origins=self._origins) as server:
             self.port = server.sockets[0].getsockname()[1]
             self._ready.set()
             await self._stop_event.wait()
