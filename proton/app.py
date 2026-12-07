@@ -14,7 +14,7 @@ import urllib.parse
 from typing import Any, Callable, Dict, Optional, Tuple
 
 from . import browser
-from .server import BridgeServer, PageServer
+from .server import BridgeServer, PageServer, Redacted
 from .window import Window, can_move_windows, find_window, hide_console
 
 log = logging.getLogger("proton")
@@ -196,6 +196,7 @@ class Proton:
             on_message=self._process_message,
             on_connect=self._on_connect,
             on_disconnect=self._on_disconnect,
+            origins=["http://%s:%d" % (self._page_server.host, self._page_server.port)],
         )
         self._bridge.start()
         self._started = True
@@ -303,7 +304,7 @@ class Proton:
         self._send(data)
 
     def _send(self, data: dict) -> None:
-        log.debug(">> %s", data)
+        log.debug(">> %s", Redacted(data))
         self._bridge.send(data)
 
     def _request(self, data: dict) -> Any:

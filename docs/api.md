@@ -62,7 +62,7 @@ All return `None` if the element doesn't exist or the page doesn't answer within
 | `window` | native window controller: `resize`, `move`, `maximize`, `minimize`, `activate`, `close`, `visible` |
 | `new_page(path)` | navigates to another HTML file **inside the web root** |
 | `new_page_static(path)` | replaces the body with the file's HTML (scripts do not run) |
-| `location(url)` | raw navigation; the target must load Proton's script or the window closes |
+| `location(url)` | raw navigation; the target must load Proton's script or the window closes. Pages from another origin cannot connect |
 
 ## From the page (JavaScript)
 

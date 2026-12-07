@@ -32,7 +32,8 @@
 
 ## Notas de segurança
 
-- Os servidores escutam apenas em `127.0.0.1`. O WebSocket exige o token aleatório.
+- Os servidores escutam apenas em `127.0.0.1`. O WebSocket exige o token aleatório e o `Origin` da página.
+- O servidor HTTP recusa qualquer outro header `Host` (DNS rebinding), e o token é mascarado nos logs de debug.
 - O `main.js` não usa `eval`; caminhos de propriedade (`style.color`) são percorridos com segurança e `__proto__`/`constructor`/`prototype` são recusados.
 - O servidor HTTP serve apenas arquivos da raiz web, e qualquer processo local pode lê-los: não coloque segredos ali.
 

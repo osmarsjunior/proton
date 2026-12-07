@@ -1,6 +1,7 @@
 import asyncio
 import json
 import threading
+import urllib.error
 import urllib.request
 
 import pytest
@@ -94,6 +95,10 @@ def test_page_url_rejects_outside_root(app, tmp_path_factory):
         app._page_url(str(outside))
 
 
+def _origin(app):
+    return "http://127.0.0.1:%d" % app._page_server.port
+
+
 def _fake_page(app, handler, token=None):
     """Runs a fake browser page in a thread; ``handler(ws)`` is the page logic."""
     ready = threading.Event()
@@ -101,7 +106,7 @@ def _fake_page(app, handler, token=None):
 
     async def run():
         uri = "ws://127.0.0.1:%d" % app.port
-        async with websockets.connect(uri) as ws:
+        async with websockets.connect(uri, origin=_origin(app)) as ws:
             await ws.send(json.dumps({"action": "success", "token": token or app._token}))
             ready.set()
             await handler(ws, result)
@@ -169,6 +174,34 @@ def test_wrong_token_rejected(app):
     thread.join(4)
     assert result.get("closed") == 1008
     assert not app._bridge.connected
+
+
+@pytest.mark.parametrize("origin", [None, "http://evil.example", "http://127.0.0.1:1"])
+def test_foreign_origin_rejected(app, origin):
+    async def connect():
+        async with websockets.connect("ws://127.0.0.1:%d" % app.port, origin=origin):
+            pass
+
+    with pytest.raises(websockets.exceptions.InvalidHandshake):
+        asyncio.run(connect())
+
+
+@pytest.mark.parametrize("method", ["GET", "HEAD"])
+def test_foreign_host_header_rejected(app, method):
+    request = urllib.request.Request(
+        app._page_url(app.path), headers={"Host": "evil.example"}, method=method
+    )
+    with pytest.raises(urllib.error.HTTPError) as error:
+        urllib.request.urlopen(request, timeout=3)
+    assert error.value.code == 403
+
+
+def test_token_not_logged(app, caplog):
+    caplog.set_level("DEBUG", logger="proton")
+    urllib.request.urlopen(app._page_url(app.path), timeout=3).close()
+    app.new_page(app.path)
+    assert "token=***" in caplog.text
+    assert app._token not in caplog.text
 
 
 def test_request_timeout_returns_none(app):
