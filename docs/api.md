@@ -10,8 +10,21 @@ from proton import Proton
 
 | Argument | Meaning |
 |---|---|
-| `path` | First HTML file. |
-| `root` | Web root folder. Defaults to the folder of `path`; set it to a parent folder when pages use `../` to reach sibling folders (`css/`, `src/`). `new_page()` targets must be inside it. |
+| `path` | First HTML file, or the `https://` URL of a remote page. |
+| `root` | Web root folder. Defaults to the folder of `path`; set it to a parent folder when pages use `../` to reach sibling folders (`css/`, `src/`). `new_page()` targets must be inside it. For a remote `path`, `root` is a base URL (`https://site.com/app/`). |
+
+### Remote pages
+
+`Proton("https://site.com/app/pages/main.html", root="https://site.com/app/")` loads the
+interface from a web server. The window still opens a loopback address: Proton's page server
+fetches each file from `root` and injects the bridge script into the HTML, so the Origin/Host
+checks and the session token work exactly as with local files.
+
+- Only `https://` is accepted (plain `http://` only for `localhost`/`127.0.0.1`, for development).
+- Requests outside `root` are refused (no `../` escapes) and redirects to other places are not followed.
+- The remote page can call your Python signals like a local one: only use sites you control.
+- `new_page()` accepts a full URL or a path relative to `root` (`"pages/other.html"`).
+  `new_page_static()` still reads local files.
 | `debug` | `1` turns on verbose logging and browser-console logs. |
 | `init_size` / `init_position` | Initial window size / position in pixels. |
 | `hide_cmd` | Hide the console window (Windows only). |

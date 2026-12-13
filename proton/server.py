@@ -2,6 +2,9 @@
 
 * :class:`BridgeServer` - WebSocket server that talks to the page (one client, token protected).
 * :class:`PageServer`   - tiny HTTP server that serves your HTML and injects ``main.js``.
+  With a remote root it works as a proxy: pages still load from the loopback
+  address (so the Origin/Host checks and the token stay the same), but the files
+  come from the remote site.
 """
 
 import asyncio
@@ -12,8 +15,11 @@ import logging
 import os
 import re
 import threading
+import urllib.error
+import urllib.parse
+import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from typing import Callable, Dict, List, Optional
+from typing import Callable, Dict, List, Optional, Tuple
 
 import websockets
 
@@ -130,13 +136,131 @@ class _PageHandler(SimpleHTTPRequestHandler):
         log.debug("http: %s", Redacted(fmt % args))
 
 
-class PageServer:
-    """HTTP server for the page files, bound to a free loopback port."""
+#: Hosts allowed over plain ``http://`` for remote pages (local development only).
+_LOOPBACK_HOSTS = ("localhost", "127.0.0.1", "::1")
+#: Seconds to wait for the remote site.
+REMOTE_TIMEOUT = 15.0
 
-    def __init__(self, root: str, host: str = "127.0.0.1"):
+
+def is_url(value: str) -> bool:
+    """``True`` for ``http://`` and ``https://`` addresses."""
+    return str(value).lower().startswith(("http://", "https://"))
+
+
+def check_remote_url(url: str) -> None:
+    """Refuse remote pages that are not served over HTTPS (loopback ``http`` is allowed).
+
+    The remote page gets the same bridge to Python as a local one, so it must
+    come from a source that cannot be tampered with on the way.
+    """
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme == "https" and parts.hostname:
+        return
+    if parts.scheme == "http" and parts.hostname in _LOOPBACK_HOSTS:
+        return
+    raise ValueError("remote pages must use https:// (got %s)" % url)
+
+
+def remote_join(remote_root: str, request_path: str) -> Optional[str]:
+    """Remote URL for a request path, or ``None`` if it would leave ``remote_root``."""
+    decoded = urllib.parse.unquote(request_path)
+    if "\\" in decoded or any(part == ".." for part in decoded.split("/")):
+        return None
+    url = remote_root + request_path.lstrip("/")
+    return url if url.startswith(remote_root) else None
+
+
+class _SameRootRedirect(urllib.request.HTTPRedirectHandler):
+    """Follow redirects only while they stay under the remote root."""
+
+    def __init__(self, remote_root: str):
+        super().__init__()
+        self.remote_root = remote_root
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not newurl.startswith(self.remote_root):
+            raise urllib.error.HTTPError(newurl, 502, "redirect outside the remote root", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def fetch_remote(url: str, remote_root: str) -> Tuple[bytes, str]:
+    """Download ``url`` and return ``(body, content_type)``."""
+    opener = urllib.request.build_opener(_SameRootRedirect(remote_root))
+    request = urllib.request.Request(url, headers={"User-Agent": "Proton"})
+    with opener.open(request, timeout=REMOTE_TIMEOUT) as response:
+        content_type = response.headers.get("Content-Type") or "application/octet-stream"
+        return response.read(), content_type
+
+
+class _RemotePageHandler(_PageHandler):
+    """Serves the pages of a remote site from the loopback address.
+
+    HTML gets the Proton script injected (as with local files); every other
+    file is passed through. Paths outside the remote root are refused.
+    """
+
+    def __init__(self, *args, remote_root: str, **kwargs):
+        self.remote_root = remote_root
+        super().__init__(*args, **kwargs)
+
+    def do_GET(self):  # noqa: N802 (stdlib naming)
+        path = self.path.split("?", 1)[0]
+        if path == SCRIPT_URL:
+            return self._send_file(os.path.join(STATIC_DIR, "main.js"), "application/javascript")
+
+        url = remote_join(self.remote_root, path)
+        if url is None:
+            self.send_error(404, "File not found")
+            return
+        try:
+            body, content_type = fetch_remote(url, self.remote_root)
+        except urllib.error.HTTPError as error:
+            self.send_error(error.code if 400 <= error.code < 600 else 502)
+            return
+        except Exception as error:
+            log.warning("remote page unavailable: %s", Redacted(error))
+            self.send_error(502, "Remote page unavailable")
+            return
+
+        if content_type.split(";")[0].strip().lower() == "text/html" or path.lower().endswith(
+            (".html", ".htm")
+        ):
+            body = inject_script(body.decode("utf-8", errors="replace")).encode("utf-8")
+            content_type = "text/html; charset=utf-8"
+        self._send_bytes(body, content_type)
+
+    def do_HEAD(self):  # noqa: N802 (stdlib naming)
+        self.send_error(405, "Method not allowed")
+
+    def _send_bytes(self, body: bytes, content_type: str) -> None:
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+
+class PageServer:
+    """HTTP server for the page files, bound to a free loopback port.
+
+    Args:
+        root: local folder with the pages (ignored when ``remote_root`` is set).
+        host: loopback address to bind.
+        remote_root: base URL (ending in ``/``) of a remote site to serve instead.
+    """
+
+    def __init__(self, root: Optional[str], host: str = "127.0.0.1",
+                 remote_root: Optional[str] = None):
         self.root = root
         self.host = host
-        handler = functools.partial(_PageHandler, directory=root)
+        self.remote_root = remote_root
+        if remote_root:
+            check_remote_url(remote_root)
+            handler = functools.partial(_RemotePageHandler, directory=STATIC_DIR,
+                                        remote_root=remote_root)
+        else:
+            handler = functools.partial(_PageHandler, directory=root)
         self._httpd = ThreadingHTTPServer((host, 0), handler)
         self.port = self._httpd.server_address[1]
         self._thread = threading.Thread(target=self._httpd.serve_forever, daemon=True)

@@ -93,6 +93,7 @@ atalhos Ctrl e impede que a janela feche se a conexão cair. Sem debug, tudo iss
 ## Dicas para o HTML
 
 - Páginas e arquivos devem ficar dentro da raiz web: por padrão, a pasta do primeiro HTML. Se as páginas usam `../` para pastas irmãs, passe `root=` (ex.: `Proton("ui/pages/main.html", root="ui")`).
+- A interface também pode vir do seu servidor por HTTPS: `Proton("https://site.com/app/pages/main.html", root="https://site.com/app/")`. O Proton repassa os arquivos pelo servidor local de páginas, então a ponte continua protegida. Veja [páginas remotas](https://github.com/osmarsjunior/proton/blob/main/docs/api.md#remote-pages).
 - Páginas da v1 que incluem o próprio `main.js` funcionam sem mudanças: ele é trocado automaticamente pelo atual.
 - Use `type="button"` nos botões de formulário e identifique elementos com `id`.
 - Não use `<a href>` para navegar; use `new_page()` no Python.

@@ -93,6 +93,7 @@ Ctrl shortcuts and prevents the window from closing when the connection drops. W
 ## HTML tips
 
 - Pages and assets must live under the web root: by default the folder of the first HTML file. If pages use `../` to reach sibling folders, pass `root=` (e.g. `Proton("ui/pages/main.html", root="ui")`).
+- The interface can also come from your server over HTTPS: `Proton("https://site.com/app/pages/main.html", root="https://site.com/app/")`. Proton proxies it through its local page server, so the bridge stays protected. See [remote pages](https://github.com/osmarsjunior/proton/blob/main/docs/api.md#remote-pages).
 - Pages from Proton 1.x that include their own `main.js` work unchanged: it is replaced by the current one automatically.
 - Use `type="button"` on form buttons and identify elements with `id`.
 - Don't use `<a href>` for navigation; use `new_page()` from Python.

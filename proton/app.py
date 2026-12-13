@@ -14,7 +14,7 @@ import urllib.parse
 from typing import Any, Callable, Dict, Optional, Tuple
 
 from . import browser
-from .server import BridgeServer, PageServer, Redacted
+from .server import BridgeServer, PageServer, Redacted, check_remote_url, is_url
 from .window import Window, can_move_windows, find_window, hide_console
 
 log = logging.getLogger("proton")
@@ -39,10 +39,13 @@ class Proton:
     """A Chromium window controlled from Python.
 
     Args:
-        path: HTML file shown first.
+        path: HTML file shown first, or an ``https://`` URL of a remote page.
         root: web root folder; everything under it can be loaded by your pages.
             Defaults to the folder of ``path``. Set it to a parent folder when
-            pages reference sibling folders (``../src/app.js``).
+            pages reference sibling folders (``../src/app.js``). For a remote
+            ``path``, ``root`` is a base URL (``https://site/app/``) and the
+            files are fetched from it through the local page server, so the
+            page keeps a loopback origin and the bridge stays protected.
         debug: ``1`` enables verbose logging (Python and browser console).
         init_size: initial window ``(width, height)``.
         init_position: initial window ``(x, y)``.
@@ -64,12 +67,25 @@ class Proton:
         hide_until_ready: Optional[bool] = None,
         root: Optional[str] = None,
     ):
-        self.path = os.path.abspath(path)
-        if not os.path.isfile(self.path):
-            raise FileNotFoundError("HTML file not found: %s" % path)
-        self.root = os.path.abspath(root) if root else os.path.dirname(self.path)
-        if not os.path.isdir(self.root):
-            raise NotADirectoryError("root is not a folder: %s" % root)
+        self.remote = is_url(path)
+        if self.remote:
+            check_remote_url(path)
+            self.path = path
+            self.root = root if root else path.rsplit("/", 1)[0]
+            if not is_url(self.root):
+                raise ValueError("root must be a URL when path is a URL: %s" % root)
+            check_remote_url(self.root)
+            if not self.root.endswith("/"):
+                self.root += "/"
+        else:
+            if root and is_url(root):
+                raise ValueError("root is a URL but path is a local file: %s" % path)
+            self.path = os.path.abspath(path)
+            if not os.path.isfile(self.path):
+                raise FileNotFoundError("HTML file not found: %s" % path)
+            self.root = os.path.abspath(root) if root else os.path.dirname(self.path)
+            if not os.path.isdir(self.root):
+                raise NotADirectoryError("root is not a folder: %s" % root)
         if self._relative_to_root(self.path) is None:
             raise ValueError("%s is outside the web root (%s)" % (path, self.root))
 
@@ -189,7 +205,10 @@ class Proton:
             log.exception("error in user function")
 
     def _start_servers(self) -> None:
-        self._page_server = PageServer(self.root)
+        if self.remote:
+            self._page_server = PageServer(None, remote_root=self.root)
+        else:
+            self._page_server = PageServer(self.root)
         self._page_server.start()
         self._bridge = BridgeServer(
             self._token,
@@ -415,6 +434,13 @@ class Proton:
 
     def _relative_to_root(self, absolute: str) -> Optional[str]:
         """Path of ``absolute`` relative to the web root, or ``None`` if it is outside."""
+        if self.remote:
+            url = absolute.split("#", 1)[0].split("?", 1)[0]
+            if not url.startswith(self.root):
+                return None
+            relative = url[len(self.root):]
+            decoded = urllib.parse.unquote(relative)
+            return None if any(part == ".." for part in decoded.split("/")) else relative
         try:
             relative = os.path.relpath(absolute, self.root)
         except ValueError:  # different drive on Windows
@@ -424,12 +450,21 @@ class Proton:
     def _page_url(self, path: str) -> str:
         if self._page_server is None:
             raise RuntimeError("Proton is not started")
-        absolute = os.path.abspath(path)
-        if not os.path.isfile(absolute):
-            raise FileNotFoundError("HTML file not found: %s" % path)
-        relative = self._relative_to_root(absolute)
-        if relative is None:
-            raise ValueError("%s is outside the web root (%s)" % (path, self.root))
+        if self.remote:
+            # a full URL, or a path relative to the remote root ("pages/other.html")
+            url = path if is_url(path) else urllib.parse.urljoin(self.root, path)
+            relative = self._relative_to_root(url)
+            if relative is None:
+                raise ValueError("%s is outside the web root (%s)" % (path, self.root))
+            local_path = relative  # already URL-encoded
+        else:
+            absolute = os.path.abspath(path)
+            if not os.path.isfile(absolute):
+                raise FileNotFoundError("HTML file not found: %s" % path)
+            relative = self._relative_to_root(absolute)
+            if relative is None:
+                raise ValueError("%s is outside the web root (%s)" % (path, self.root))
+            local_path = urllib.parse.quote(relative.replace(os.sep, "/"))
         query = urllib.parse.urlencode(
             {
                 "url": "%s:%d" % (self._bridge.host, self._bridge.port),
@@ -440,7 +475,7 @@ class Proton:
         return "http://%s:%d/%s?%s" % (
             self._page_server.host,
             self._page_server.port,
-            urllib.parse.quote(relative.replace(os.sep, "/")),
+            local_path,
             query,
         )
 
