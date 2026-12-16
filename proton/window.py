@@ -227,7 +227,7 @@ def _pf_identity(info: dict) -> Optional[dict]:
 
 def _pf_windows(executable: str, timeout: float = _PF_TIMEOUT):
     """Return an authoritative window list, or None if discovery failed."""
-    result = _pf_run(executable, "list", "--output", "json", timeout=timeout)
+    result = _pf_run(executable, "list", "--json", timeout=timeout)
     if result is None or result.returncode != 0:
         return None
     try:
@@ -348,7 +348,7 @@ class PerfunctedWindow(ProcessWindow):
             # The most common startup action is already satisfied: Chrome
             # usually opens focused. Avoid redundant state-changing calls.
             if (
-                command == "activate-id"
+                command == "activate"
                 and info.get("Active") is True and info.get("Minimized") is False
             ) or (
                 command == "maximize" and info.get("Maximized") is True
@@ -363,7 +363,7 @@ class PerfunctedWindow(ProcessWindow):
                 log.warning("pf %s failed: %s", command, detail or "unsupported operation")
 
     def activate(self) -> None:
-        self._action("activate-id", self.window_id)
+        self._action("activate", "--id", self.window_id)
 
     def resize(self, width: int, height: int) -> None:
         self._action("resize", "--id", self.window_id, "--w", str(width), "--h", str(height))

@@ -59,9 +59,11 @@ def test_pf_discovery_and_operations(monkeypatch, linux, process, native, stable
     target.resize(640, 480)
     target.maximize()
     target.minimize()
+    assert all(args == ["/test/pf", "window", "list", "--json"]
+               for args, _ in calls if args[2] == "list")
     mutations = [args for args, _ in calls if args[2] != "list"]
     assert mutations == [
-        ["/test/pf", "window", "activate-id", stable],
+        ["/test/pf", "window", "activate", "--id", stable],
         ["/test/pf", "window", "move", "--id", stable, "--x", "-10", "--y", "50"],
         ["/test/pf", "window", "resize", "--id", stable, "--w", "640", "--h", "480"],
         ["/test/pf", "window", "maximize", "--id", stable],

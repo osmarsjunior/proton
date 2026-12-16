@@ -42,10 +42,11 @@ pip install -e .
 
 Requirements: Python 3.8+ and one Chromium-based browser installed.
 
-**Linux extras (optional):** Install [Perfuncted](https://github.com/nskaggs/perfuncted) 2.1 or newer and
+**Linux extras (optional):** Install [Perfuncted](https://github.com/nskaggs/perfuncted) 2.3.2 or newer and
 put `pf` on PATH for window control on supported Wayland desktops (GNOME, KDE Plasma and
 Sway) and X11. Proton uses it automatically when window discovery succeeds. Check your
 desktop's capabilities with `pf info`; individual operations depend on the compositor.
+Sway minimizes to its scratchpad and has no separate maximize operation.
 On X11, `sudo apt install xdotool wmctrl` remains an alternative. Without a supported
 backend, Proton can still run and close the browser. Off-screen startup
 (`hide_until_ready`) remains disabled by default on Linux.
