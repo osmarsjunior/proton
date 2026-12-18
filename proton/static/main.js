@@ -204,6 +204,29 @@
     window.addEventListener('resize', () => window.resizeTo(width, height));
   }
 
+  // Chromium shows the link URL in the bottom-left corner when hovering an <a href>.
+  // Proton pages navigate from Python (new_page), so links that point outside the page
+  // lose their href. In-page anchors ("#section") are kept.
+  function linksIn(el) {
+    if (el.nodeType !== 1) return [];
+    const links = Array.from(el.querySelectorAll('a[href]'));
+    if (el.matches('a[href]')) links.unshift(el);
+    return links;
+  }
+  function dropLinkHref(el) {
+    linksIn(el).forEach((a) => {
+      const href = a.getAttribute('href').trim();
+      if (!(href.startsWith('#') && href.length > 1)) a.removeAttribute('href');
+    });
+  }
+  dropLinkHref(document);
+  new MutationObserver((mutations) => {
+    mutations.forEach((m) => {
+      if (m.type === 'attributes') dropLinkHref(m.target);
+      else m.addedNodes.forEach(dropLinkHref);
+    });
+  }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
+
   // In debug mode the native right-click menu stays, so "Inspect" is available.
   document.addEventListener('contextmenu', (event) => {
     if (!debug) event.preventDefault();
