@@ -42,11 +42,12 @@ pip install -e .
 
 Requisitos: Python 3.8+ e um navegador baseado em Chromium instalado.
 
-**Extras no Linux (opcional):** Instale o [Perfuncted](https://github.com/nskaggs/perfuncted) 2.1 ou
+**Extras no Linux (opcional):** Instale o [Perfuncted](https://github.com/nskaggs/perfuncted) 2.3.2 ou
 posterior e coloque `pf` no PATH para controlar janelas no X11 e em ambientes Wayland
 compatíveis (GNOME, KDE Plasma e Sway). O Proton o usa automaticamente quando encontra
 a janela. Consulte os recursos do seu ambiente com `pf info`; as operações dependem
-do compositor. No X11, `sudo apt install xdotool wmctrl` continua sendo uma alternativa.
+do compositor. No Sway, a minimização usa o scratchpad; não há uma operação de
+maximização distinta. No X11, `sudo apt install xdotool wmctrl` continua sendo uma alternativa.
 Sem um backend compatível, o Proton ainda pode executar e fechar o navegador.
 `hide_until_ready` continua desativado por padrão no Linux.
 
