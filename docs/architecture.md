@@ -32,7 +32,8 @@
 
 ## Security notes
 
-- Servers bind to `127.0.0.1` only. The WebSocket requires the random token.
+- Servers bind to `127.0.0.1` only. The WebSocket requires the random token and the page's `Origin`.
+- The HTTP server refuses any other `Host` header (DNS rebinding), and the token is masked in debug logs.
 - `main.js` has no `eval`; property paths (`style.color`) are walked safely and `__proto__`/`constructor`/`prototype` are refused.
 - The HTTP server only serves files under the web root, and any local process can read them: don't put secrets there.
 

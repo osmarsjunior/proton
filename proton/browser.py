@@ -7,6 +7,8 @@ import subprocess
 import sys
 from typing import List, Optional, Sequence, Tuple
 
+from .server import Redacted
+
 log = logging.getLogger("proton.browser")
 
 #: Environment variable that overrides automatic browser discovery.
@@ -128,5 +130,5 @@ def launch(
             "or set the %s environment variable." % BROWSER_ENV
         )
     command = build_command(executable, url, size, position, user_data_dir)
-    log.debug("launching browser: %s", command)
+    log.debug("launching browser: %s", Redacted(command))
     return subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

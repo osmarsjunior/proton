@@ -62,7 +62,7 @@ Todos retornam `None` se o elemento não existir ou a página não responder den
 | `window` | controlador da janela nativa: `resize`, `move`, `maximize`, `minimize`, `activate`, `close`, `visible` |
 | `new_page(path)` | navega para outro HTML **dentro da raiz web** |
 | `new_page_static(path)` | substitui o corpo pelo HTML do arquivo (scripts não executam) |
-| `location(url)` | navegação direta; o destino precisa carregar o script do Proton, senão a janela fecha |
+| `location(url)` | navegação direta; o destino precisa carregar o script do Proton, senão a janela fecha. Páginas de outra origem não conseguem conectar |
 
 ## Pela página (JavaScript)
 
