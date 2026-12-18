@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.2.0](https://github.com/osmarsjunior/proton/compare/v2.1.0...v2.2.0) (2026-12-18)
+
+
+### Features
+
+* load the interface from an https:// URL through the local page server ([#32](https://github.com/osmarsjunior/proton/issues/32)) ([245d00a](https://github.com/osmarsjunior/proton/commit/245d00a2701b3b8680184f96f39cfee6ee404a71))
+
+
+### Bug Fixes
+
+* check Origin and Host on local servers, keep token out of logs ([#30](https://github.com/osmarsjunior/proton/issues/30)) ([e56316d](https://github.com/osmarsjunior/proton/commit/e56316d1cd4ff7d7bd42d7df366df5a0b81b1da2))
+* hide console flash when taskkill stops the browser on Windows ([#35](https://github.com/osmarsjunior/proton/issues/35)) ([a4dfdc0](https://github.com/osmarsjunior/proton/commit/a4dfdc0d24f41d60aa45c30c9ccc4fcaa98f4f49))
+* restore Linux window control with the current CLI  ([#33](https://github.com/osmarsjunior/proton/issues/33)) ([00b1b7d](https://github.com/osmarsjunior/proton/commit/00b1b7dda5735d32a559d7cb99f423038e345a27))
+
 ## [2.1.0](https://github.com/osmarsjunior/proton/compare/v2.0.1...v2.1.0) (2026-12-05)
 
 
