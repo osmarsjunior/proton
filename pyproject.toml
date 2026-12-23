@@ -33,6 +33,9 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest"]
 
+[project.scripts]
+proton = "proton.cli:main"
+
 [project.urls]
 Homepage = "https://github.com/osmarsjunior/proton"
 Issues = "https://github.com/osmarsjunior/proton/issues"
@@ -41,7 +44,7 @@ Issues = "https://github.com/osmarsjunior/proton/issues"
 packages = ["proton"]
 
 [tool.setuptools.package-data]
-proton = ["static/*.js"]
+proton = ["static/*.js", "templates/default/*"]
 
 [tool.setuptools.dynamic]
 version = { attr = "proton.__version__" }

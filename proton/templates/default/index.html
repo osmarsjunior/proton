@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" width="360" height="320">
+<head>
+  <meta charset="utf-8">
+  <title>{{name}}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; text-align: center; margin: 0; padding: 32px; }
+    input, button { font: inherit; padding: 8px 12px; margin: 4px; }
+  </style>
+</head>
+<body>
+  <h1>{{name}}</h1>
+  <input id="name" placeholder="Your name">
+  <button type="button" onclick="send({action: 'greet', name: document.getElementById('name').value})">Greet</button>
+  <p id="status"></p>
+</body>
+</html>
