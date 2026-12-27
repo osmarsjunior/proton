@@ -425,7 +425,7 @@ def _find_linux_window(title: str, timeout: float, process) -> Optional[Window]:
         if executable:
             # Leave room for X11 even if the first pf invocation times out.
             budget = remaining / 2 if xdotool and not ambiguous else remaining
-            windows = _pf_windows(executable, timeout=min(_PF_TIMEOUT, budget))
+            windows = _pf_windows(executable, timeout=min(_PF_READ_TIMEOUT, budget))
             if time.monotonic() >= deadline:
                 return None
             if windows is None:
