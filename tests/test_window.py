@@ -70,6 +70,7 @@ def test_pf_discovery_and_operations(monkeypatch, linux, process, native, stable
         ["/test/pf", "window", "minimize", "--id", stable],
     ]
     assert all(0 < kwargs["timeout"] <= window._PF_TIMEOUT for _, kwargs in calls)
+    assert all(kwargs["timeout"] == 3.0 for args, kwargs in calls if args[2] != "list")
     target.close()
     process.terminate.assert_called_once()
 
@@ -380,6 +381,27 @@ def test_temporary_title_matches_complete_token(monkeypatch, linux, process):
                          info("b", Title="proton_123extra"),
                          info("c", Title="proton_123 - Chrome")])
     assert window.find_window("proton_123", process).window_id == "c"
+
+
+@pytest.mark.parametrize("with_x11", [True, False])
+def test_hanging_pf_does_not_delay_fallback(monkeypatch, linux, process, discovery_clock, with_x11):
+    if not with_x11:
+        monkeypatch.delenv("DISPLAY")
+    start = discovery_clock[0]
+    attempts = []
+
+    def run(args, **kwargs):
+        if args[0] == "/test/pf":
+            attempts.append(kwargs["timeout"])
+            window.time.sleep(kwargs["timeout"])
+            raise subprocess.TimeoutExpired(args, kwargs["timeout"])
+        return completed(args, "123\n")
+
+    monkeypatch.setattr(window.subprocess, "run", run)
+    target = window.find_window("proton_123", process)
+    assert type(target) is (window.X11Window if with_x11 else window.ProcessWindow)
+    assert len(attempts) == (1 if with_x11 else 3)
+    assert discovery_clock[0] - start <= (0.5 if with_x11 else 1.8) + 1e-9
 
 
 def test_pf_timeout_reserves_x11_discovery_budget(monkeypatch, linux, process, discovery_clock):
